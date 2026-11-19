@@ -1,0 +1,9 @@
+{
+  "name": "verseta",
+  "displayName": "Verseta",
+  "version": "1.0.0",
+  "description": "Run Verseta from Claude Code: set it up for a project, see how agents and their fine-tunes are doing, change routing, manage keys and keep credit funded.",
+  "author": { "name": "Verseta", "url": "https://verseta.ai" },
+  "homepage": "https://verseta.ai",
+  "keywords": ["verseta", "fine-tuning", "llm", "routing", "mcp"]
+}

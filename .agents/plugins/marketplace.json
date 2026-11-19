@@ -1,0 +1,12 @@
+{
+  "name": "verseta",
+  "interface": { "displayName": "Verseta" },
+  "plugins": [
+    {
+      "name": "verseta",
+      "source": { "source": "local", "path": "./verseta" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "verseta",
+  "version": "1.0.0",
+  "description": "Run Verseta from your agent: set it up for a project, see how agents and their fine-tunes are doing, change routing, manage keys and keep credit funded.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Verseta",
+        "shortDescription": "Fine-tunes that answer for your agents: setup, routing, quality, keys and credit",
+        "category": "Developer Tools"
+      },
+      "onboardingSkill": "./skills/verseta-setup/SKILL.md"
+    }
+  }
+}
