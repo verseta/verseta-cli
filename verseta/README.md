@@ -17,6 +17,7 @@ Codex:
 
 ```bash
 codex plugin marketplace add verseta/verseta-cli
+codex plugin add verseta@verseta
 ```
 
 Without the plugin, the tools alone:

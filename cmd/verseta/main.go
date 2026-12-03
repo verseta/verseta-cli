@@ -45,8 +45,8 @@ const help = `verseta runs Verseta from your terminal.
   verseta keys create [--name N] [--bind <provider>=<label>]... [--write-env FILE[:VAR]]
   verseta keys revoke <key>
   verseta provider-keys [ls]          Provider keys (masked)
-  verseta provider-keys set <openai|anthropic> [--label L] (--from-env VAR | --from-dotenv FILE[:VAR] | --from-file F | standard input)
-  verseta provider-keys rm <openai|anthropic> [label]
+  verseta provider-keys set <openai|anthropic|openrouter> [--label L] (--from-env VAR | --from-dotenv FILE[:VAR] | --from-file F | standard input)
+  verseta provider-keys rm <openai|anthropic|openrouter> [label]
   verseta billing                     Credit, spend and the top-up rule
   verseta billing buy <usd>           Charge the saved card, or print a payment link
   verseta billing auto-topup --below N --add N --daily-limit N | off

@@ -14,7 +14,7 @@ type view struct {
 	Email        string
 	Role         string
 	Workspaces   []struct{ ID, Name, Role string }
-	Endpoints    struct{ OpenAI, Anthropic string }
+	Endpoints    struct{ OpenAI, Anthropic, OpenRouter string }
 	Agents       []agent
 	ProviderKeys []providerKey
 	APIKeys      []apiKey

@@ -42,7 +42,7 @@ func keys(ctx context.Context, e *env, args []string) error {
 				}
 				fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", k.Masked, k.Name, k.ID, k.Created, strings.Join(uses, ", "))
 			}
-			fmt.Fprintf(w, "\nOpenAI SDK base_url\t%s\nAnthropic SDK base_url\t%s\n", v.Endpoints.OpenAI, v.Endpoints.Anthropic)
+			fmt.Fprintf(w, "\nOpenAI SDK base_url\t%s\nAnthropic SDK base_url\t%s\nOpenRouter base_url\t%s\n", v.Endpoints.OpenAI, v.Endpoints.Anthropic, v.Endpoints.OpenRouter)
 		})
 	case "create":
 		var name, writeEnv string
@@ -92,7 +92,7 @@ func keys(ctx context.Context, e *env, args []string) error {
 		}
 		return e.print(raw, func(w *tabwriter.Writer) {
 			fmt.Fprintf(w, "%s\n\nThis is the only time the key is shown. Store it now.\n", created.Key)
-			fmt.Fprintf(w, "OpenAI SDK base_url\t%s\nAnthropic SDK base_url\t%s\n", v.Endpoints.OpenAI, v.Endpoints.Anthropic)
+			fmt.Fprintf(w, "OpenAI SDK base_url\t%s\nAnthropic SDK base_url\t%s\nOpenRouter base_url\t%s\n", v.Endpoints.OpenAI, v.Endpoints.Anthropic, v.Endpoints.OpenRouter)
 		})
 	case "revoke":
 		if len(args) != 1 {

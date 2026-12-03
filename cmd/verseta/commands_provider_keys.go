@@ -50,7 +50,7 @@ func providerKeys(ctx context.Context, e *env, args []string) error {
 			return err
 		}
 		if len(rest) != 1 {
-			return usage("Usage: verseta provider-keys set <openai|anthropic> [--label L] (--from-env VAR | --from-dotenv FILE[:VAR] | --from-file F | standard input)")
+			return usage("Usage: verseta provider-keys set <openai|anthropic|openrouter> [--label L] (--from-env VAR | --from-dotenv FILE[:VAR] | --from-file F | standard input)")
 		}
 		provider := strings.ToLower(rest[0])
 		secret, err := readSecret(e, fromEnv, fromFile, dotenv, strings.ToUpper(provider)+"_API_KEY")
@@ -76,7 +76,7 @@ func providerKeys(ctx context.Context, e *env, args []string) error {
 		})
 	case "rm":
 		if len(args) < 1 || len(args) > 2 {
-			return usage("Usage: verseta provider-keys rm <openai|anthropic> [label]")
+			return usage("Usage: verseta provider-keys rm <openai|anthropic|openrouter> [label]")
 		}
 		v, err := e.client.view(ctx)
 		if err != nil {

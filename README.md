@@ -17,7 +17,12 @@ Then ask Claude to "set up Verseta for this project".
 
 ```bash
 codex plugin marketplace add verseta/verseta-cli
+codex plugin add verseta@verseta
 ```
+
+Ask the plugin to set up Verseta for the project. For OpenRouter it connects the existing upstream key,
+points the SDK at the workspace’s OpenRouter endpoint, and verifies a model call. Keep the full model IDs
+your app already uses.
 
 ## The tools alone
 
