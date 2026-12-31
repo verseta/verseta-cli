@@ -39,7 +39,7 @@ const help = `verseta runs Verseta from your terminal.
   verseta status                      Who you are, what is set up, what to do next
   verseta agents [ls]                 Agents, routing and who answers
   verseta agents get <agent>          One agent in full
-  verseta agents routing <agent> --mode auto|fixed|base_only [--share <fine-tune>=<percent>]... [--baseline <percent>]
+  verseta agents routing <agent> --mode auto|fixed|base_only [--share <specialist>=<percent>]... [--baseline <percent>]
   verseta agents rename <agent> <name>
   verseta keys [ls]                   Verseta keys and the endpoints
   verseta keys create [--name N] [--bind <provider>=<label>]... [--write-env FILE[:VAR]]
@@ -57,12 +57,14 @@ const help = `verseta runs Verseta from your terminal.
   verseta api <METHOD> <path> [-d JSON]   Any route, raw
   verseta mcp serve                   Verseta's tools over stdio, with this sign-in
   verseta mcp install                 Point Claude Code and Codex on this machine at it
+  verseta version                     This CLI's version
 
 Global flags, before the command:
   --json             Print Verseta's answer as JSON
   --workspace <id>   Act in a workspace you joined (ws_…)
   --url <url>        Another Verseta (default ` + defaultURL + `, or $VERSETA_URL)
 
+Docs: https://app.verseta.ai/docs
 Exit codes: 0 done, 1 refused, 2 usage, 3 sign in again, 4 not found, 5 could not reach Verseta.
 `
 

@@ -136,7 +136,8 @@ func newVerseta(t *testing.T) *verseta {
 		"endpoints":{"openai":"https://api.test/v1","anthropic":"https://api.test/anthropic"},
 		"agents":[{"id":"ag_1","name":"Order desk","status":"live","baseModel":"gpt-6-terra","requests":1200,
 			"routing":{"mode":"fixed","shares":{"order-desk-v2":70},"baselineSample":5,"setAt":"2026-11-09T15:12:00Z"},
-			"routes":[{"model":"order-desk-v2","kind":"fine-tune","size":"Large","share":70,"answered":68,"quality":{"asGoodOrBetter":0.97,"wins":0.1,"checks":200},"p50":0.412},{"model":"gpt-6-terra","kind":"base","share":30}]}],
+			"routes":[{"model":"order-desk-v2","kind":"fine-tune","size":"Large","share":70,"answered":68,"quality":{"asGoodOrBetter":0.97,"wins":0.1,"checks":200},"p50":0.412},{"model":"gpt-6-terra","kind":"base","share":30}],
+			"history":[{"at":"2026-11-09T15:12:00Z","kind":"share","by":"owner@acme.co","text":"Fixed the split: order-desk-v2 70%"},{"at":"2026-11-02","kind":"live","text":"order-desk-v2 went live"}]}],
 		"providerKeys":[{"provider":"anthropic","id":"","name":"Anthropic","masked":null},{"provider":"openai","id":"","name":"OpenAI","masked":"sk-…abcd"},{"provider":"openai","id":"pk_0123456789abcdef","label":"Staging","name":"OpenAI","masked":"sk-…wxyz"}],
 		"apiKeys":[{"id":"key_00000000000000aa","name":"prod","masked":"vs_live_…1111","created":"2026-11-01","bindings":{}}],
 		"members":[{"userId":"u-1","email":"owner@acme.co","role":"owner","joined":"2026-10-01"},{"userId":"u-2","email":"dev@acme.co","role":"member","joined":"2026-10-02"}],
@@ -336,6 +337,28 @@ func TestTheSignInRefreshesItself(t *testing.T) {
 	})
 }
 
+func TestStatusSaysTheNextStep(t *testing.T) {
+	tests := []struct {
+		name, setup, want string
+	}{
+		{name: "the first step not done", setup: `[{"step":"Connect","done":true,"next":"no"},{"step":"Create","next":"make a key"},{"step":"Send","next":"send one"}]`,
+			want: "[x] Connect\n[ ] Create\n[ ] Send\n\nNext: make a key\n"},
+		{name: "never an optional one", setup: `[{"step":"Send","done":true,"next":"no"},{"step":"Fund","optional":true,"next":"buy"}]`,
+			want: "[x] Send\n[ ] Fund (optional)\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			v := newVerseta(t)
+			v.answers["GET /api/status"] = func() (int, string) { return http.StatusOK, `{"setup":` + tt.setup + `}` }
+			tm := newTerminal(t, v, true)
+			expect(t, tm.run("status"), 0)
+			if out := tm.out.String(); !strings.HasSuffix(out, "\n\n"+tt.want) {
+				t.Fatalf("%q does not end with %q", out, tt.want)
+			}
+		})
+	}
+}
+
 func TestCommands(t *testing.T) {
 	tests := []struct {
 		name        string
@@ -348,10 +371,10 @@ func TestCommands(t *testing.T) {
 		wantBody    string
 	}{
 		{name: "agents", args: []string{"agents"}, wantOut: []string{"Order desk", "ag_1", "fixed", "order-desk-v2 70%"}},
-		{name: "one agent", args: []string{"agents", "get", "order desk"}, wantOut: []string{"97% as good or better (200 checks)", "0.41 s", "68%"}},
+		{name: "one agent", args: []string{"agents", "get", "order desk"}, wantOut: []string{"97% as good or better (200 checks)", "0.41 s", "68%", "HISTORY", "2026-11-09  Fixed the split: order-desk-v2 70% (owner@acme.co)", "2026-11-02  order-desk-v2 went live"}},
 		{name: "one agent as JSON", args: []string{"--json", "agents", "get", "ag_1"}, wantOut: []string{`"baseModel": "gpt-6-terra"`}},
 		{name: "an unknown agent", args: []string{"agents", "get", "nope"}, wantCode: exitNotFound, wantErr: "Order desk (ag_1)"},
-		{name: "turn fine-tunes off", args: []string{"agents", "routing", "Order desk", "--mode", "base_only"},
+		{name: "turn specialists off", args: []string{"agents", "routing", "Order desk", "--mode", "base_only"},
 			wantRequest: "PUT /api/agents/ag_1/routing", wantBody: `{"baselineSample":5,"expect":"2026-11-09T15:12:00Z","mode":"fixed","shares":{}}`},
 		{name: "pin a version, flags before the agent", args: []string{"agents", "routing", "--mode", "fixed", "--share", "order-desk-v2=100", "--baseline", "0", "ag_1"},
 			wantRequest: "PUT /api/agents/ag_1/routing", wantBody: `{"baselineSample":0,"expect":"2026-11-09T15:12:00Z","mode":"fixed","shares":{"order-desk-v2":100}}`},
@@ -375,7 +398,7 @@ func TestCommands(t *testing.T) {
 		{name: "a refusal exits 1 with Verseta's words", args: []string{"billing", "buy", "50"}, answers: map[string]string{"POST /api/billing/buy": `403 {"error":"Only the workspace’s owner manages its credit."}`},
 			wantCode: exitRefused, wantErr: "Only the workspace’s owner"},
 		{name: "an unknown command", args: []string{"frobnicate"}, wantCode: exitUsage, wantErr: "Unknown command"},
-		{name: "help", args: []string{"help"}, wantOut: []string{"verseta login", "Exit codes"}},
+		{name: "help", args: []string{"help"}, wantOut: []string{"verseta login", "Exit codes", "verseta version"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

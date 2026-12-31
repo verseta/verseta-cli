@@ -49,9 +49,10 @@ func status(ctx context.Context, e *env, _ []string) error {
 		Email     string
 		Role      string
 		Setup     []struct {
-			Step string
-			Done bool
-			Next string
+			Step     string
+			Done     bool
+			Next     string
+			Optional bool
 		}
 		Agents struct{ Total, Live, Learning int }
 		Credit *struct {
@@ -81,12 +82,22 @@ func status(ctx context.Context, e *env, _ []string) error {
 			fmt.Fprintf(w, "This sign-in\t%s\n", may)
 		}
 		fmt.Fprintln(w)
+		next := ""
 		for _, step := range s.Setup {
 			mark := "[ ]"
 			if step.Done {
 				mark = "[x]"
+			} else if next == "" && !step.Optional {
+				next = step.Next
 			}
-			fmt.Fprintf(w, "%s %s\n", mark, step.Step)
+			name := step.Step
+			if step.Optional {
+				name += " (optional)"
+			}
+			fmt.Fprintf(w, "%s %s\n", mark, name)
+		}
+		if next != "" {
+			fmt.Fprintf(w, "\nNext: %s\n", next)
 		}
 	})
 }

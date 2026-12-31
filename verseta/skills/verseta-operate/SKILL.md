@@ -1,6 +1,6 @@
 ---
 name: verseta-operate
-description: Operate a Verseta workspace: check how agents and their fine-tunes are doing, change routing, pin or turn off a fine-tune, compare quality and latency, add credit, manage keys and teammates. Use when the user asks things like "how are my Verseta agents doing", "send more traffic to the fine-tune", "pin order-desk to v2", "turn off the fine-tune for X", "why did quality drop", "how much credit is left", "top up Verseta", "who changed the routing", or "revoke that key".
+description: Operate a Verseta workspace: check how agents and their specialists are doing, change routing, pin or turn off a specialist, compare quality and latency, add credit, manage keys and teammates. Use when the user asks things like "how are my Verseta agents doing", "send more traffic to the specialist", "pin order-desk to v2", "turn off the specialist for X", "why did quality drop", "how much credit is left", "top up Verseta", "who changed the routing", or "revoke that key".
 ---
 
 # Operate Verseta
@@ -11,17 +11,19 @@ at a time, and say what changed.
 ## Read first
 
 - `get_status`: role, credit, what this connection may do.
-- `list_agents`: one row per agent. `get_agent(agent)`: every fine-tune version with its checks, what it was trained
+- `list_agents`: one row per agent. `get_agent(agent)`: every specialist version with its checks, what it was trained
   on, latency, its share and what it actually answered, and the history of changes.
 
 How to read an agent:
 
-- `status`: `learning` (no fine-tune yet), `live`, `retraining`.
+- `status`: `learning` (no specialist yet), `live`, `retraining`.
 - A route's `share` is what routing sends it. `answered` is what it actually answered lately. They differ when a
-  prompt version is newer than the fine-tune (those go to the base model), or when there is no credit.
-- `quality`: `asGoodOrBetter` is the share of checks where the fine-tune was at least as good as the base model,
-  `wins` where it was better, over `checks` checks. Below 0.95 a fine-tune is taken out of rotation.
-- `p50`/`p95` are seconds. Compare a fine-tune's with the base model's on the same agent.
+  prompt version is newer than the specialist (those go to the base model), or when there is no credit.
+- `quality`: `asGoodOrBetter` is the share of checks where the specialist was at least as good as the base model,
+  `wins` where it was better, over `checks` checks. When routing is `auto`, Verseta
+  lowers a specialist's share, or turns it off, only when its checks are confidently worse than the base model's. A
+  fixed split stays as the person set it.
+- `p50`/`p95` are seconds. Compare a specialist's with the base model's on the same agent.
 
 ## Change routing
 
@@ -32,14 +34,14 @@ How to read an agent:
 | Verseta to decide | `mode: "auto"` |
 | A version pinned | `mode: "fixed", shares: {"<version>": 100}` |
 | A careful rollout | `mode: "fixed", shares: {"<new>": 10, "<old>": 60}`; the base model gets the rest |
-| The fine-tunes off | `mode: "base_only"` |
+| The specialists off | `mode: "base_only"` |
 | Live quality checks | `baseline_sample: 5` (or 1, 10, 25, 100; 0 turns them off) |
 
 Before a change, say what it will do in one line ("order-desk: v2 goes from 70% to 100%, base model to 0%"). After
 it, read `get_agent` again and report the routing that is now in force. Changes reach traffic within a minute.
 
 Baseline sampling sends copies to the base model on the workspace's own provider key, which the provider bills. Only
-the owner can raise it. Say so before raising it, with the rough cost: requests a day × the fine-tune's share × the
+the owner can raise it. Say so before raising it, with the rough cost: requests a day × the specialist's share × the
 rate.
 
 To target a version from the user's code, with no routing at all, set the request's model to `verseta/<version>`.
@@ -47,7 +49,7 @@ To force the base model for one request, send the header `X-Verseta-Route: base`
 
 ## When something looks wrong
 
-- Fine-tunes stopped answering: check credit first (`get_billing`, `fineTunesAnswering`). No credit means the base
+- Specialists stopped answering: check credit first (`get_billing`, `fineTunesAnswering`). No credit means the base
   model answers everything; nothing is broken, the savings stopped.
 - A share that is not being answered: look at the agent's `history` for a new prompt version, and at the route's
   `quality` for recent checks.

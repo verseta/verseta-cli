@@ -36,7 +36,7 @@ func billing(ctx context.Context, e *env, args []string) error {
 		return e.print(raw, func(w *tabwriter.Writer) {
 			fmt.Fprintf(w, "Credit\t%s\n", usd(b.BalanceNano))
 			if b.BalanceNano < b.MinBalanceNano {
-				fmt.Fprintln(w, "\tFine-tunes are paused until credit is added; the base model answers meanwhile.")
+				fmt.Fprintln(w, "\tSpecialists are paused until credit is added; the base model answers meanwhile.")
 			}
 			fmt.Fprintf(w, "Spent, 30 days\t%s\nSaved, 30 days\t%s\n", usd(b.SpentNano), usd(b.SavedNano))
 			card := "none saved"

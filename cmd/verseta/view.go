@@ -49,6 +49,7 @@ type agent struct {
 		}
 		P50 *float64
 	}
+	History []struct{ At, By, Text string } // newest first
 }
 
 func (a agent) routingWord() string {

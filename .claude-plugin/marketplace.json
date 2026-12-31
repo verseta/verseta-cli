@@ -1,7 +1,7 @@
 {
   "name": "verseta",
   "owner": { "name": "Verseta" },
-  "metadata": { "description": "Run Verseta from your coding agent: set it up for a project, route agents to fine-tunes, and keep credit funded." },
+  "metadata": { "description": "Run Verseta from your coding agent: set it up for a project, route agents to specialists, and keep credit funded." },
   "plugins": [
     {
       "name": "verseta",

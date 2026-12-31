@@ -28,7 +28,7 @@ func agents(ctx context.Context, e *env, args []string) error {
 			return e.print(mustField(raw, "agents"), nil)
 		}
 		return e.print(raw, func(w *tabwriter.Writer) {
-			fmt.Fprintln(w, "AGENT\tID\tSTATUS\tREQUESTS (30D)\tROUTING\tFINE-TUNES")
+			fmt.Fprintln(w, "AGENT\tID\tSTATUS\tREQUESTS (30D)\tROUTING\tSPECIALISTS")
 			for _, a := range v.Agents {
 				var shares []string
 				for _, r := range a.Routes {
@@ -81,6 +81,16 @@ func agents(ctx context.Context, e *env, args []string) error {
 				}
 				fmt.Fprintf(w, "%s\t%s\t%s\t%d%%\t%s\t%s\t%s\n", r.Model, r.Kind, r.Size, r.Share, answered, quality, p50)
 			}
+			if len(a.History) > 0 {
+				fmt.Fprintln(w, "\nHISTORY")
+			}
+			for _, h := range a.History[:min(len(a.History), 10)] {
+				by := ""
+				if h.By != "" {
+					by = " (" + h.By + ")"
+				}
+				fmt.Fprintf(w, "%.10s\t%s%s\n", h.At, h.Text, by)
+			}
 		})
 	case "routing":
 		var mode string
@@ -95,7 +105,7 @@ func agents(ctx context.Context, e *env, args []string) error {
 			return err
 		}
 		if len(rest) != 1 || mode == "" {
-			return usage("Usage: verseta agents routing <agent> --mode auto|fixed|base_only [--share <fine-tune>=<percent>]... [--baseline <percent>]")
+			return usage("Usage: verseta agents routing <agent> --mode auto|fixed|base_only [--share <specialist>=<percent>]... [--baseline <percent>]")
 		}
 		v, err := e.client.view(ctx)
 		if err != nil {
@@ -119,7 +129,7 @@ func agents(ctx context.Context, e *env, args []string) error {
 			body["mode"] = "fixed"
 		case "fixed":
 			if len(split) == 0 {
-				return usage("--mode fixed needs at least one --share <fine-tune>=<percent>. To turn fine-tunes off, use --mode base_only.")
+				return usage("--mode fixed needs at least one --share <specialist>=<percent>. To turn specialists off, use --mode base_only.")
 			}
 			body["shares"] = split
 		case "auto":

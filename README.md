@@ -6,21 +6,30 @@ browser and choose what the connection may do.
 
 ## Claude Code
 
+Run this in your project’s folder:
+
 ```bash
-claude plugin marketplace add verseta/verseta-cli
-claude plugin install verseta@verseta
+claude plugin marketplace add verseta/verseta-cli &&
+claude plugin install verseta@verseta &&
+claude mcp login plugin:verseta:verseta &&
+claude "Set up Verseta for this project"
 ```
 
-Then ask Claude to "set up Verseta for this project".
+Your browser opens once: sign in or sign up, and choose Allow. Claude then connects your provider key, makes a Verseta
+key, points your code at Verseta and sends a test request.
 
 ## Codex
 
+Run this in your project’s folder:
+
 ```bash
-codex plugin marketplace add verseta/verseta-cli
-codex plugin add verseta@verseta
+codex plugin marketplace add verseta/verseta-cli &&
+codex plugin add verseta@verseta &&
+codex mcp add verseta --url https://mcp.verseta.ai &&
+codex "Set up Verseta for this project"
 ```
 
-Ask the plugin to set up Verseta for the project. For OpenRouter it connects the existing upstream key,
+Your browser opens once to sign in. For OpenRouter it connects the existing upstream key,
 points the SDK at the workspace’s OpenRouter endpoint, and verifies a model call. Keep the full model IDs
 your app already uses.
 
@@ -29,7 +38,7 @@ your app already uses.
 The plugin adds two skills on top of Verseta's MCP server. To connect only the server:
 
 ```bash
-claude mcp add --transport http verseta https://mcp.verseta.ai
+claude mcp add --transport http verseta https://mcp.verseta.ai --scope user && claude mcp login verseta
 codex mcp add verseta --url https://mcp.verseta.ai
 ```
 
@@ -55,6 +64,11 @@ verseta help
 The CLI reads provider keys from the environment or a `.env` file and never prints them. Each connection has a daily
 spending limit that you choose when you sign in, and you can end it at any time on the Connections page of the
 portal or with `verseta connections revoke <id>`.
+
+## Docs
+
+[Quickstart](https://app.verseta.ai/docs/quickstart), [coding agents](https://app.verseta.ai/docs/agents),
+[API](https://app.verseta.ai/docs/api), [help](https://app.verseta.ai/docs/help).
 
 ## What is here
 
